@@ -7,8 +7,11 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [offeringsOpen, setOfferingsOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
+  const [mobileOfferingsOpen, setMobileOfferingsOpen] = useState(false);
   const aboutRef = useRef<HTMLLIElement>(null);
+  const offeringsRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -27,16 +30,23 @@ export default function Nav() {
     };
   }, [menuOpen]);
 
-  // Close dropdown when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (aboutRef.current && !aboutRef.current.contains(e.target as Node)) {
         setAboutOpen(false);
       }
+      if (offeringsRef.current && !offeringsRef.current.contains(e.target as Node)) {
+        setOfferingsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const offeringsLinks = [
+    { label: "Workplace Wellbeing", href: "/offerings/workplace-wellbeing" },
+  ];
 
   const aboutLinks = [
     { label: "Meet The Founder", href: "/about/meet-the-founder" },
@@ -45,7 +55,6 @@ export default function Nav() {
   ];
 
   const navLinks = [
-    { label: "Offerings", href: "#offerings" },
     { label: "Journal", href: "#journal" },
   ];
 
@@ -71,6 +80,57 @@ export default function Nav() {
 
           {/* Desktop nav */}
           <ul className="hidden md:flex items-center gap-10">
+            {/* Offerings dropdown */}
+            <li
+              ref={offeringsRef}
+              className="relative"
+              onMouseEnter={() => setOfferingsOpen(true)}
+              onMouseLeave={() => setOfferingsOpen(false)}
+            >
+              <button
+                className="nav-link flex items-center gap-1.5"
+                onClick={() => setOfferingsOpen((o) => !o)}
+                aria-expanded={offeringsOpen}
+              >
+                Offerings
+                <svg
+                  className={`w-2.5 h-2.5 transition-transform duration-300 ${
+                    offeringsOpen ? "rotate-180" : ""
+                  }`}
+                  viewBox="0 0 10 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path d="M1 1l4 4 4-4" />
+                </svg>
+              </button>
+
+              <div
+                className={`absolute top-full left-1/2 -translate-x-1/2 pt-2 transition-all duration-300 ${
+                  offeringsOpen
+                    ? "opacity-100 translate-y-0 pointer-events-auto"
+                    : "opacity-0 -translate-y-2 pointer-events-none"
+                }`}
+              >
+                <div className="flex justify-center mb-1">
+                  <div className="w-2 h-2 bg-cream border-l border-t border-stone/20 rotate-45" />
+                </div>
+                <div className="bg-cream border border-stone/15 shadow-sm min-w-[200px] py-2">
+                  {offeringsLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setOfferingsOpen(false)}
+                      className="block px-5 py-3 text-xs tracking-widest uppercase text-charcoal/60 hover:text-charcoal hover:bg-cream-dark transition-all duration-200"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </li>
+
             {navLinks.map((link) => (
               <li key={link.label}>
                 <Link href={link.href} className="nav-link">
@@ -185,6 +245,55 @@ export default function Nav() {
       >
         <div className="flex-1 flex flex-col justify-center px-10">
           <ul className="flex flex-col gap-8">
+            {/* Offerings expandable on mobile */}
+            <li
+              className={`transition-all duration-500 ${
+                menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              }`}
+              style={{ transitionDelay: menuOpen ? "0ms" : "0ms" }}
+            >
+              <button
+                onClick={() => setMobileOfferingsOpen((o) => !o)}
+                className="text-3xl font-serif font-light text-charcoal hover:text-sage transition-colors duration-300 flex items-center gap-3"
+              >
+                Offerings
+                <svg
+                  className={`w-4 h-4 transition-transform duration-300 ${
+                    mobileOfferingsOpen ? "rotate-180" : ""
+                  }`}
+                  viewBox="0 0 10 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path d="M1 1l4 4 4-4" />
+                </svg>
+              </button>
+
+              <div
+                className={`overflow-hidden transition-all duration-400 ${
+                  mobileOfferingsOpen ? "max-h-40 mt-4" : "max-h-0"
+                }`}
+              >
+                <ul className="flex flex-col gap-4 pl-4 border-l border-stone/20">
+                  {offeringsLinks.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setMobileOfferingsOpen(false);
+                        }}
+                        className="text-lg font-sans font-light text-stone hover:text-charcoal transition-colors duration-300 tracking-wide"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+
             {navLinks.map((link, i) => (
               <li
                 key={link.label}
@@ -193,7 +302,7 @@ export default function Nav() {
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-4"
                 }`}
-                style={{ transitionDelay: menuOpen ? `${i * 80}ms` : "0ms" }}
+                style={{ transitionDelay: menuOpen ? `${(i + 1) * 80}ms` : "0ms" }}
               >
                 <Link
                   href={link.href}
@@ -210,7 +319,7 @@ export default function Nav() {
               className={`transition-all duration-500 ${
                 menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
               }`}
-              style={{ transitionDelay: menuOpen ? `${navLinks.length * 80}ms` : "0ms" }}
+              style={{ transitionDelay: menuOpen ? `${(navLinks.length + 1) * 80}ms` : "0ms" }}
             >
               <button
                 onClick={() => setMobileAboutOpen((o) => !o)}
