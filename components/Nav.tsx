@@ -55,7 +55,7 @@ export default function Nav() {
   ];
 
   const navLinks = [
-    { label: "Journal", href: "#journal" },
+    { label: "Journal", href: "/journal" },
   ];
 
   const navLinksAfterAbout: { label: string; href: string }[] = [];
